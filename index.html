@@ -1,90 +1,36 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-HK">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>電腦硬件 WebAR 展示</title>
-
-  <!-- 引入 A-Frame 框架 -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
-  
-  <!-- 引入 MindAR 影像追蹤庫 -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  
-  <!-- 引入 A-Frame Extras (用於播放動畫) -->
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.0.0/dist/aframe-extras.min.js"></script>
-
   <style>
-    /* 強制禁止所有瀏覽器預設的滾動與縮放手勢 */
-    html, body {
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      width: 100vw;
-      height: 100vh;
-      touch-action: none;
-      font-family: 'PingFang SC', 'Microsoft JhengHei', sans-serif;
-    }
-    
-    canvas {
-      touch-action: none;
-    }
-
-    #ui-overlay {
-      position: absolute;
-      /* 將位置從 30px 改為 20%，使其位於畫面中下方，避開手機瀏覽器工具列 */
-      bottom: 20%; 
-      left: 50%;
-      transform: translateX(-50%);
-      width: 90%;
-      max-width: 500px;
-      background: rgba(20, 20, 20, 0.85);
-      color: #ffffff;
-      padding: 15px 20px;
-      border-radius: 12px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      z-index: 1000;
-      box-sizing: border-box;
-      pointer-events: none;
-      transition: all 0.3s ease-in-out;
-      backdrop-filter: blur(4px);
-    }
-
-    .ui-title {
-      font-weight: bold;
-      font-size: 1.1rem;
-      margin-bottom: 5px;
-      color: #4DB8FF;
-    }
-
-    .ui-desc {
-      font-size: 0.95rem;
-      line-height: 1.5;
-    }
-
-    .gesture-hint {
-      font-size: 0.8rem;
-      color: #FFD700;
-      margin-top: 8px;
-      display: none;
-    }
+    html, body { margin: 0; padding: 0; overflow: hidden; width: 100%; height: 100%; touch-action: none; font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+    canvas { touch-action: none; }
+    #ui-overlay { position: absolute; bottom: 20%; left: 50%; transform: translateX(-50%); width: 90%; max-width: 500px; background: rgba(20,20,20,.85); color: #fff; padding: 15px 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.3); z-index: 1000; box-sizing: border-box; pointer-events: none; backdrop-filter: blur(4px); }
+    .ui-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 5px; color: #4db8ff; }
+    .ui-desc { font-size: .95rem; line-height: 1.5; }
+    .gesture-hint { font-size: .8rem; color: #ffd700; margin-top: 8px; display: none; }
+    #setup-note { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(92%, 600px); padding: 8px 12px; border-radius: 8px; background: rgba(20,20,20,.8); color: white; font-size: .75rem; line-height: 1.4; text-align: center; z-index: 1000; pointer-events: none; box-sizing: border-box; }
   </style>
 </head>
 <body>
-
-  <div id="ui-overlay">
+  <div id="setup-note">測試時請將 targets.mind 及七個 GLB 模型放在 HTML 的同一資料夾，並透過 HTTPS 或 localhost 開啟及允許相機權限。</div>
+  <div id="ui-overlay" role="status" aria-live="polite">
     <div class="ui-desc" id="info-text">✨ 請將相機對準展板上的硬件圖片...</div>
     <div class="gesture-hint" id="gesture-hint">👆 單指滑動轉動 ｜ 雙指捏合縮放</div>
   </div>
 
-  <a-scene 
-    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; autoStart: true; filterMinCF: 0.0005; filterBeta: 0.01;" 
-    color-space="sRGB" 
-    renderer="colorManagement: true, physicallyCorrectLights" 
-    vr-mode-ui="enabled: false" 
+  <a-scene
+    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; autoStart: true; filterMinCF: 0.0005; filterBeta: 0.01;"
+    color-space="sRGB"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
-    
     <a-assets>
       <a-asset-item id="cpu-asset" src="./cpu.glb"></a-asset-item>
       <a-asset-item id="gpu-asset" src="./gpu.glb"></a-asset-item>
@@ -94,138 +40,170 @@
       <a-asset-item id="ram-asset" src="./ram.glb"></a-asset-item>
       <a-asset-item id="mb-asset" src="./motherboard.glb"></a-asset-item>
     </a-assets>
-
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- 加入 data-initial-scale 屬性，方便 JS 讀取並重置，GPU 與 RAM 預設縮小至 0.2 -->
     <a-entity mindar-image-target="targetIndex: 0" class="ar-target" data-index="0">
       <a-gltf-model id="model-0" src="#cpu-asset" position="0 0 0" scale="1.5 1.5 1.5" rotation="0 0 0" data-initial-scale="1.5 1.5 1.5"></a-gltf-model>
     </a-entity>
-
     <a-entity mindar-image-target="targetIndex: 1" class="ar-target" data-index="1">
       <a-gltf-model id="model-1" src="#gpu-asset" position="0 0 0" scale="0.002 0.002 0.002" rotation="0 0 0" data-initial-scale="0.002 0.002 0.002"></a-gltf-model>
     </a-entity>
-
     <a-entity mindar-image-target="targetIndex: 2" class="ar-target" data-index="2">
       <a-gltf-model id="model-2" src="#psu-asset" position="0 0 0" scale="1.5 1.5 1.5" rotation="0 0 0" data-initial-scale="1.5 1.5 1.5"></a-gltf-model>
     </a-entity>
-
     <a-entity mindar-image-target="targetIndex: 3" class="ar-target" data-index="3">
       <a-gltf-model id="model-3" src="#hdd-asset" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
     </a-entity>
-
     <a-entity mindar-image-target="targetIndex: 4" class="ar-target" data-index="4">
       <a-gltf-model id="model-4" src="#ssd-asset" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" animation-mixer data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
     </a-entity>
-
     <a-entity mindar-image-target="targetIndex: 5" class="ar-target" data-index="5">
       <a-gltf-model id="model-5" src="#ram-asset" position="0 0 0" scale="0.002 0.002 0.002" rotation="0 0 0" data-initial-scale="0.002 0.002 0.002"></a-gltf-model>
     </a-entity>
-
     <a-entity mindar-image-target="targetIndex: 6" class="ar-target" data-index="6">
       <a-gltf-model id="model-6" src="#mb-asset" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
     </a-entity>
   </a-scene>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const uiText = document.getElementById("info-text");
-      const gestureHint = document.getElementById("gesture-hint");
-      const defaultText = "✨ 請將相機對準展板上的硬件圖片...";
-
+    document.addEventListener('DOMContentLoaded', () => {
+      const uiText = document.getElementById('info-text');
+      const gestureHint = document.getElementById('gesture-hint');
+      const defaultText = '✨ 請將相機對準展板上的硬件圖片...';
       const hardwareInfo = {
-        "0": "<span class='ui-title'>【中央處理器 (CPU)】</span><br>電腦的大腦，負責執行程式指令與運算所有核心數據。",
-        "1": "<span class='ui-title'>【顯示卡 (GPU)】</span><br>圖形運算核心，負責渲染精美畫面、3D 遊戲及加速 AI 運算。",
-        "2": "<span class='ui-title'>【電源供應器 (PSU)】</span><br>電腦的心臟，將家用交流電轉換為穩定的直流電，供電給全機運作。",
-        "3": "<span class='ui-title'>【傳統硬碟 (HDD)】</span><br>高容量儲存裝置，數據存取速度比SSD慢，適合儲存大量非即時讀取的檔案。",
-        "4": "<span class='ui-title'>【固態硬碟 (SSD)】</span><br>高速儲存裝置，數據存取速度比HDD快，適合快速啟動系統與載入遊戲。",
-        "5": "<span class='ui-title'>【隨機存取記憶體 (RAM)】</span><br>臨時工作台，暫存 CPU 運算中的數據，容量越大越能流暢進行多任務切換。",
-        "6": "<span class='ui-title'>【主機板 (Motherboard)】</span><br>整台電腦的中樞電路板，負責連接與協調 CPU、記憶體、硬碟等硬件溝通。"
+        '0': ['中央處理器 (CPU)', '電腦的大腦，負責執行程式指令與運算數據。'],
+        '1': ['顯示卡 (GPU)', '負責圖形運算，可渲染 3D 畫面及加速部分 AI 運算。'],
+        '2': ['電源供應器 (PSU)', '將家用交流電轉換為電腦所需的直流電，供各組件運作。'],
+        '3': ['傳統硬碟 (HDD)', '使用磁碟儲存資料，通常容量較大、存取速度較 SSD 慢。'],
+        '4': ['固態硬碟 (SSD)', '使用快閃記憶體儲存資料，通常比 HDD 快，適合快速啟動系統和載入程式。'],
+        '5': ['隨機存取記憶體 (RAM)', '暫存正在使用的程式和數據；足夠的容量有助多任務運作。'],
+        '6': ['主機板 (Motherboard)', '連接 CPU、記憶體、儲存裝置等組件，讓它們互相溝通。']
       };
-
+      const scene = document.querySelector('a-scene');
+      const THREE = AFRAME.THREE;
+      const ROTATION_SPEED = THREE.MathUtils.degToRad(0.5);
       let activeTargetIndex = null;
       let activeModel = null;
-
-      const targets = document.querySelectorAll('.ar-target');
-
-      targets.forEach((target) => {
-        target.addEventListener("targetFound", event => {
-          const index = target.getAttribute("data-index");
-          activeTargetIndex = index;
-          activeModel = document.getElementById(`model-${index}`);
-          
-          uiText.innerHTML = hardwareInfo[index];
-          gestureHint.style.display = "block";
-        });
-
-        target.addEventListener("targetLost", event => {
-          const index = target.getAttribute("data-index");
-          if (activeTargetIndex === index) {
-            uiText.innerHTML = defaultText;
-            gestureHint.style.display = "none";
-            
-            if (activeModel) {
-                // 恢復旋轉為初始值
-                activeModel.setAttribute('rotation', '0 0 0');
-                
-                // 動態讀取該模型專屬的初始大小，如果沒有設定則預設為 0.5 0.5 0.5
-                const initialScale = activeModel.getAttribute('data-initial-scale') || '0.5 0.5 0.5';
-                activeModel.setAttribute('scale', initialScale); 
-            }
-            
-            activeTargetIndex = null;
-            activeModel = null;
-          }
-        });
-      });
-
-      // ==========================================
-      // 手勢控制邏輯 
-      // ==========================================
+      let gestureMode = 0;
       let previousTouchPoint = null;
       let previousPinchDistance = null;
 
-      document.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          previousTouchPoint = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        } else if (e.touches.length === 2) {
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          previousPinchDistance = Math.hypot(dx, dy);
+      function showInfo(index) {
+        const info = hardwareInfo[index];
+        uiText.replaceChildren();
+        const title = document.createElement('span');
+        title.className = 'ui-title';
+        title.textContent = '【' + info[0] + '】';
+        uiText.append(title, document.createElement('br'), document.createTextNode(info[1]));
+      }
+
+      function resetModel(model) {
+        if (!model) return;
+        model.object3D.quaternion.identity();
+        model.setAttribute('rotation', '0 0 0');
+        model.setAttribute('scale', model.getAttribute('data-initial-scale') || '0.5 0.5 0.5');
+      }
+
+      function clearGesture() {
+        gestureMode = 0;
+        previousTouchPoint = null;
+        previousPinchDistance = null;
+      }
+
+      function syncGesture(touches) {
+        if (touches.length === 1) {
+          gestureMode = 1;
+          previousTouchPoint = { x: touches[0].clientX, y: touches[0].clientY };
+          previousPinchDistance = null;
+        } else if (touches.length === 2) {
+          gestureMode = 2;
+          previousTouchPoint = null;
+          previousPinchDistance = Math.hypot(
+            touches[0].clientX - touches[1].clientX,
+            touches[0].clientY - touches[1].clientY
+          );
+        } else {
+          clearGesture();
         }
+      }
+
+      document.querySelectorAll('.ar-target').forEach((target) => {
+        const index = target.getAttribute('data-index');
+        const model = document.getElementById('model-' + index);
+        target.addEventListener('targetFound', () => {
+          activeTargetIndex = index;
+          activeModel = model;
+          clearGesture();
+          showInfo(index);
+          gestureHint.style.display = 'block';
+        });
+        target.addEventListener('targetLost', () => {
+          resetModel(model);
+          if (activeTargetIndex === index) {
+            uiText.textContent = defaultText;
+            gestureHint.style.display = 'none';
+            activeTargetIndex = null;
+            activeModel = null;
+            clearGesture();
+          }
+        });
+        model.addEventListener('model-error', () => {
+          document.getElementById('setup-note').textContent = '模型載入失敗。請檢查七個 GLB 檔案是否與 HTML 放在同一資料夾，以及檔名和大小寫是否正確。';
+        });
+      });
+      scene.addEventListener('arError', () => {
+        document.getElementById('setup-note').textContent = '無法啟動相機。請檢查相機權限，並透過 HTTPS 或 localhost 開啟；嵌入式預覽亦可能限制相機存取。';
+      });
+
+      document.addEventListener('touchstart', (e) => {
+        syncGesture(e.touches);
       }, { passive: false });
 
       document.addEventListener('touchmove', (e) => {
-        if (!activeModel) return;
-        e.preventDefault(); 
+        if (!activeModel) {
+          syncGesture(e.touches);
+          return;
+        }
+        if (e.touches.length !== 1 && e.touches.length !== 2) {
+          syncGesture(e.touches);
+          return;
+        }
+        e.preventDefault();
+        if (e.touches.length !== gestureMode) {
+          syncGesture(e.touches);
+          return;
+        }
 
-        if (e.touches.length === 1 && previousTouchPoint) {
-          // --- 單指旋轉 ---
+        if (gestureMode === 1 && previousTouchPoint) {
           const touch = e.touches[0];
           const deltaX = touch.clientX - previousTouchPoint.x;
           const deltaY = touch.clientY - previousTouchPoint.y;
-
-          const currentRot = activeModel.getAttribute('rotation');
-          
-          activeModel.setAttribute('rotation', {
-            x: currentRot.x - deltaY * 0.5, 
-            y: currentRot.y + deltaX * 0.5,
-            z: currentRot.z
-          });
-
           previousTouchPoint = { x: touch.clientX, y: touch.clientY };
 
-        } else if (e.touches.length === 2 && previousPinchDistance) {
-          // --- 雙指縮放 ---
+          const modelObject = activeModel.object3D;
+          const parentObject = modelObject.parent;
+          const camera = scene.camera;
+          if (!parentObject || !camera) return;
+
+          // 螢幕方向先轉至世界座標，再轉換到追蹤目標的座標系。
+          const cameraWorldQ = new THREE.Quaternion();
+          const parentWorldQ = new THREE.Quaternion();
+          camera.getWorldQuaternion(cameraWorldQ);
+          parentObject.getWorldQuaternion(parentWorldQ);
+          const screenUp = new THREE.Vector3(0, 1, 0).applyQuaternion(cameraWorldQ).normalize();
+          const screenRight = new THREE.Vector3(1, 0, 0).applyQuaternion(cameraWorldQ).normalize();
+          const horizontalQ = new THREE.Quaternion().setFromAxisAngle(screenUp, deltaX * ROTATION_SPEED);
+          const verticalQ = new THREE.Quaternion().setFromAxisAngle(screenRight, deltaY * ROTATION_SPEED);
+          const worldDeltaQ = horizontalQ.multiply(verticalQ);
+          const localDeltaQ = parentWorldQ.clone().invert().multiply(worldDeltaQ).multiply(parentWorldQ);
+          modelObject.quaternion.premultiply(localDeltaQ).normalize();
+        } else if (gestureMode === 2 && previousPinchDistance > 0) {
           const dx = e.touches[0].clientX - e.touches[1].clientX;
           const dy = e.touches[0].clientY - e.touches[1].clientY;
-          const currentPinchDistance = Math.hypot(dx, dy);
-
-          const pinchRatio = currentPinchDistance / previousPinchDistance;
+          const currentDistance = Math.hypot(dx, dy);
+          const pinchRatio = currentDistance / previousPinchDistance;
           const currentScale = activeModel.getAttribute('scale');
           const newScaleX = currentScale.x * pinchRatio;
-
-          // 將極限放寬：最小可縮至 0.005，最大維持 15.0
           if (newScaleX > 0.0005 && newScaleX < 15.0) {
             activeModel.setAttribute('scale', {
               x: newScaleX,
@@ -233,15 +211,12 @@
               z: currentScale.z * pinchRatio
             });
           }
-
-          previousPinchDistance = currentPinchDistance;
+          previousPinchDistance = currentDistance;
         }
       }, { passive: false });
 
-      document.addEventListener('touchend', (e) => {
-        if (e.touches.length < 2) previousPinchDistance = null;
-        if (e.touches.length === 0) previousTouchPoint = null;
-      });
+      document.addEventListener('touchend', (e) => syncGesture(e.touches));
+      document.addEventListener('touchcancel', (e) => syncGesture(e.touches));
     });
   </script>
 </body>
