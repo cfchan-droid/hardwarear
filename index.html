@@ -10,58 +10,61 @@
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.0.0/dist/aframe-extras.min.js"></script>
   <style>
     html, body { margin: 0; padding: 0; overflow: hidden; width: 100%; height: 100%; touch-action: none; font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+    body { position: fixed; inset: 0; height: 100dvh; background: #000; }
+    body > video { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; object-position: center; transform: none !important; z-index: 0; }
+    a-scene { position: fixed !important; inset: 0; width: 100% !important; height: 100% !important; z-index: 1; }
     canvas { touch-action: none; }
+    a-scene canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
     #ui-overlay { position: absolute; bottom: 20%; left: 50%; transform: translateX(-50%); width: 90%; max-width: 500px; background: rgba(20,20,20,.85); color: #fff; padding: 15px 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.3); z-index: 1000; box-sizing: border-box; pointer-events: none; backdrop-filter: blur(4px); }
     .ui-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 5px; color: #4db8ff; }
     .ui-desc { font-size: .95rem; line-height: 1.5; }
     .gesture-hint { font-size: .8rem; color: #ffd700; margin-top: 8px; display: none; }
-    #setup-note { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(92%, 600px); padding: 8px 12px; border-radius: 8px; background: rgba(20,20,20,.8); color: white; font-size: .75rem; line-height: 1.4; text-align: center; z-index: 1000; pointer-events: none; box-sizing: border-box; }
+    #setup-note { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(92%, 600px); padding: 10px 12px; border-radius: 8px; background: rgba(20,20,20,.88); color: white; font-size: .8rem; line-height: 1.5; text-align: center; z-index: 1000; box-sizing: border-box; }
+    #setup-note button, #setup-note label { display: inline-block; margin: 5px 3px; padding: 7px 12px; border: 1px solid #8bcfff; border-radius: 6px; background: #12659a; color: white; cursor: pointer; }
+    #setup-note button:disabled { opacity: .6; cursor: wait; }
+    #setup-note input { max-width: 100%; margin: 5px 0; color: white; }
   </style>
 </head>
 <body>
-  <div id="setup-note">測試時請將 targets.mind 及七個 GLB 模型放在 HTML 的同一資料夾，並透過 HTTPS 或 localhost 開啟及允許相機權限。</div>
+  <div id="setup-note">
+    <div id="setup-message" role="status">準備好探索電腦硬件了嗎？</div>
+    <input id="asset-files" type="file" accept=".mind,.glb" multiple aria-label="選擇展示檔案" hidden>
+    <button id="start-ar" type="button">啟動 AR</button>
+  </div>
   <div id="ui-overlay" role="status" aria-live="polite">
     <div class="ui-desc" id="info-text">✨ 請將相機對準展板上的硬件圖片...</div>
     <div class="gesture-hint" id="gesture-hint">👆 單指滑動轉動 ｜ 雙指捏合縮放</div>
   </div>
 
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; autoStart: true; filterMinCF: 0.0005; filterBeta: 0.01;"
+    mindar-image="maxTrack: 1; autoStart: false; filterMinCF: 0.0005; filterBeta: 0.01;"
     color-space="sRGB"
     renderer="colorManagement: true; physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
-    <a-assets>
-      <a-asset-item id="cpu-asset" src="./cpu.glb"></a-asset-item>
-      <a-asset-item id="gpu-asset" src="./gpu.glb"></a-asset-item>
-      <a-asset-item id="psu-asset" src="./psu.glb"></a-asset-item>
-      <a-asset-item id="hdd-asset" src="./hdd.glb"></a-asset-item>
-      <a-asset-item id="ssd-asset" src="./ssd.glb"></a-asset-item>
-      <a-asset-item id="ram-asset" src="./ram.glb"></a-asset-item>
-      <a-asset-item id="mb-asset" src="./motherboard.glb"></a-asset-item>
-    </a-assets>
+    <a-assets></a-assets>
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
     <a-entity mindar-image-target="targetIndex: 0" class="ar-target" data-index="0">
-      <a-gltf-model id="model-0" src="#cpu-asset" position="0 0 0" scale="1.5 1.5 1.5" rotation="0 0 0" data-initial-scale="1.5 1.5 1.5"></a-gltf-model>
+      <a-gltf-model id="model-0" data-model-file="cpu.glb" position="0 0 0" scale="1.5 1.5 1.5" rotation="0 0 0" data-initial-scale="1.5 1.5 1.5"></a-gltf-model>
     </a-entity>
     <a-entity mindar-image-target="targetIndex: 1" class="ar-target" data-index="1">
-      <a-gltf-model id="model-1" src="#gpu-asset" position="0 0 0" scale="0.002 0.002 0.002" rotation="0 0 0" data-initial-scale="0.002 0.002 0.002"></a-gltf-model>
+      <a-gltf-model id="model-1" data-model-file="gpu.glb" position="0 0 0" scale="0.002 0.002 0.002" rotation="0 0 0" data-initial-scale="0.002 0.002 0.002"></a-gltf-model>
     </a-entity>
     <a-entity mindar-image-target="targetIndex: 2" class="ar-target" data-index="2">
-      <a-gltf-model id="model-2" src="#psu-asset" position="0 0 0" scale="1.5 1.5 1.5" rotation="0 0 0" data-initial-scale="1.5 1.5 1.5"></a-gltf-model>
+      <a-gltf-model id="model-2" data-model-file="psu.glb" position="0 0 0" scale="1.5 1.5 1.5" rotation="0 0 0" data-initial-scale="1.5 1.5 1.5"></a-gltf-model>
     </a-entity>
     <a-entity mindar-image-target="targetIndex: 3" class="ar-target" data-index="3">
-      <a-gltf-model id="model-3" src="#hdd-asset" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
+      <a-gltf-model id="model-3" data-model-file="hdd.glb" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
     </a-entity>
     <a-entity mindar-image-target="targetIndex: 4" class="ar-target" data-index="4">
-      <a-gltf-model id="model-4" src="#ssd-asset" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" animation-mixer data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
+      <a-gltf-model id="model-4" data-model-file="ssd.glb" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" animation-mixer data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
     </a-entity>
     <a-entity mindar-image-target="targetIndex: 5" class="ar-target" data-index="5">
-      <a-gltf-model id="model-5" src="#ram-asset" position="0 0 0" scale="0.002 0.002 0.002" rotation="0 0 0" data-initial-scale="0.002 0.002 0.002"></a-gltf-model>
+      <a-gltf-model id="model-5" data-model-file="ram.glb" position="0 0 0" scale="0.002 0.002 0.002" rotation="0 0 0" data-initial-scale="0.002 0.002 0.002"></a-gltf-model>
     </a-entity>
     <a-entity mindar-image-target="targetIndex: 6" class="ar-target" data-index="6">
-      <a-gltf-model id="model-6" src="#mb-asset" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
+      <a-gltf-model id="model-6" data-model-file="motherboard.glb" position="0 0 0" scale="0.5 0.5 0.5" rotation="0 0 0" data-initial-scale="0.5 0.5 0.5"></a-gltf-model>
     </a-entity>
   </a-scene>
 
@@ -80,6 +83,13 @@
         '6': ['主機板 (Motherboard)', '連接 CPU、記憶體、儲存裝置等組件，讓它們互相溝通。']
       };
       const scene = document.querySelector('a-scene');
+      const setupNote = document.getElementById('setup-note');
+      const setupMessage = document.getElementById('setup-message');
+      const fileInput = document.getElementById('asset-files');
+      const startButton = document.getElementById('start-ar');
+      const requiredFiles = ['targets.mind', 'cpu.glb', 'gpu.glb', 'psu.glb', 'hdd.glb', 'ssd.glb', 'ram.glb', 'motherboard.glb'];
+      let objectUrls = [];
+      let arStarted = false;
       const THREE = AFRAME.THREE;
       const ROTATION_SPEED = THREE.MathUtils.degToRad(0.5);
       let activeTargetIndex = null;
@@ -147,12 +157,73 @@
             clearGesture();
           }
         });
-        model.addEventListener('model-error', () => {
-          document.getElementById('setup-note').textContent = '模型載入失敗。請檢查七個 GLB 檔案是否與 HTML 放在同一資料夾，以及檔名和大小寫是否正確。';
+        model.addEventListener('model-error', (event) => {
+          console.error('Model loading failed:', model.dataset.modelFile, event.detail);
+          setupNote.hidden = false;
+          setupMessage.textContent = '展示內容未能載入，請聯絡管理員。';
         });
       });
-      scene.addEventListener('arError', () => {
-        document.getElementById('setup-note').textContent = '無法啟動相機。請檢查相機權限，並透過 HTTPS 或 localhost 開啟；嵌入式預覽亦可能限制相機存取。';
+      scene.addEventListener('arError', (event) => {
+        console.error('AR startup failed:', event.detail);
+        setupNote.hidden = false;
+        setupMessage.textContent = '未能啟動鏡頭，請檢查相機權限後再試。';
+        if (!arStarted) startButton.disabled = false;
+      });
+      scene.addEventListener('arReady', () => {
+        arStarted = true;
+        startButton.disabled = true;
+        startButton.textContent = 'AR 已啟動';
+        fileInput.hidden = true;
+        setupNote.hidden = true;
+      });
+
+      startButton.addEventListener('click', async () => {
+        if (arStarted) return;
+        startButton.disabled = true;
+        setupMessage.textContent = '正在準備 AR 體驗…';
+        const selected = new Map(Array.from(fileInput.files, file => [file.name.toLowerCase(), file]));
+        const blobs = {};
+        try {
+          for (const name of requiredFiles) {
+            let blob = selected.get(name);
+            if (!blob && selected.size) throw new Error('缺少檔案：' + name + '。請一次選擇全部八個檔案。');
+            if (!blob) {
+              const response = await fetch('./' + name);
+              if (!response.ok) throw new Error('找不到檔案：' + name + '。請選擇全部八個檔案，或將它們放在 HTML 同一資料夾。');
+              blob = await response.blob();
+              if (blob.type.includes('text/html')) throw new Error('無法讀取 ' + name + '；請選擇正確的檔案。');
+            }
+            if (!blob.size) throw new Error('檔案是空的：' + name);
+            if (name.endsWith('.glb')) {
+              const magic = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+              if (magic.length !== 4 || magic[0] !== 0x67 || magic[1] !== 0x6c || magic[2] !== 0x54 || magic[3] !== 0x46) throw new Error(name + ' 不是有效的 GLB 檔案。');
+            }
+            blobs[name] = blob;
+          }
+          if (!scene.hasLoaded) await new Promise(resolve => scene.addEventListener('loaded', resolve, { once: true }));
+          objectUrls.forEach(url => URL.revokeObjectURL(url));
+          objectUrls = [];
+          const urls = {};
+          for (const name of requiredFiles) {
+            urls[name] = URL.createObjectURL(blobs[name]);
+            objectUrls.push(urls[name]);
+          }
+          document.querySelectorAll('[data-model-file]').forEach(model => {
+            model.setAttribute('gltf-model', urls[model.dataset.modelFile]);
+          });
+          scene.setAttribute('mindar-image', 'imageTargetSrc', urls['targets.mind']);
+          setupMessage.textContent = '正在啟動鏡頭，請允許相機權限…';
+          const system = scene.systems['mindar-image-system'];
+          if (!system) throw new Error('影像辨識程式未能載入，請檢查網絡連線。');
+          await system.start();
+        } catch (err) {
+          console.error('AR setup failed:', err);
+          setupNote.hidden = false;
+          setupMessage.textContent = '未能啟動展示，請檢查相機權限或聯絡管理員。';
+          fileInput.hidden = false;
+          startButton.textContent = '重試';
+          startButton.disabled = false;
+        }
       });
 
       document.addEventListener('touchstart', (e) => {
