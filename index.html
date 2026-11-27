@@ -169,12 +169,6 @@
             clearGesture();
           }
         });
-        model.addEventListener('model-error', (event) => {
-          console.error('Model loading failed:', model.dataset.modelFile, event.detail);
-          modelFailed = true;
-          setupNote.hidden = false;
-          setupMessage.textContent = '展示內容未能載入，請重新載入或聯絡管理員。';
-        });
       });
       scene.addEventListener('arError', (event) => {
         console.error('AR startup failed:', event.detail);
